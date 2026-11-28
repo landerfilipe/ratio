@@ -77,7 +77,7 @@ const StatisticsSkeleton = ({ isDarkMode }: { isDarkMode: boolean }) => (
 );
 
 // --- Imports from lib/ modules (Code Splitting) ---
-import { auth, db, appId } from './lib/firebase';
+import { auth, db, appId, preloadAuthPopupResolver } from './lib/firebase';
 import { FIXED_SUBJECTS } from './lib/subjects';
 import { SubjectIcon } from './components/SubjectIcon';
 import {
@@ -360,6 +360,12 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  // Com a tela de login visível, pré-carrega o iframe de auth para que o
+  // clique em "Entrar com Google" abra o popup sem ser bloqueado.
+  useEffect(() => {
+    if (!loading && !user) preloadAuthPopupResolver();
+  }, [loading, user]);
+
   // CARREGAMENTO DE DADOS (Firestore com Cache Offline)
   useEffect(() => {
     if (!user) return;
@@ -494,7 +500,14 @@ export default function App() {
     } catch (e: unknown) {
       console.error('Erro no Google Login:', e);
       const firebaseError = e as { code?: string; message?: string };
-      if (firebaseError.code !== 'auth/popup-closed-by-user') {
+      if (firebaseError.code === 'auth/popup-blocked') {
+        setAuthError(
+          'O navegador bloqueou a janela de login. Toque no botão novamente ou permita pop-ups para este site.'
+        );
+      } else if (
+        firebaseError.code !== 'auth/popup-closed-by-user' &&
+        firebaseError.code !== 'auth/cancelled-popup-request'
+      ) {
         setAuthError(
           `Erro no login: ${firebaseError.message || 'Erro desconhecido'}`
         );

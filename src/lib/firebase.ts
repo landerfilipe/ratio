@@ -28,3 +28,20 @@ export const db = initializeFirestore(app, {
   }),
 });
 export const appId = 'ratio-5bfb8';
+
+// Pré-carrega o iframe de autenticação (gapi + firebaseapp.com/__/auth/iframe).
+// No Chrome/Edge/Firefox desktop o SDK só faz isso dentro do signInWithPopup,
+// e a espera pela rede antes do window.open faz o navegador perder o "gesto do
+// usuário" e bloquear o popup (auth/popup-blocked). Carregando antes, o clique
+// abre o popup imediatamente. Não toca no Firestore.
+// Usa API interna do SDK (testada no firebase 12.x); se mudar, vira no-op.
+export const preloadAuthPopupResolver = (): void => {
+  const resolver = (
+    auth as unknown as {
+      _popupRedirectResolver?: { _initialize?: (a: typeof auth) => Promise<unknown> };
+    }
+  )._popupRedirectResolver;
+  resolver?._initialize?.(auth).catch(() => {
+    /* falha aqui não impede o login: o SDK tenta de novo no clique */
+  });
+};
