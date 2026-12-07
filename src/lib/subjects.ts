@@ -1,7 +1,8 @@
 // --- Lista Fixa de Disciplinas ---
 export const FIXED_SUBJECTS = [
+   'Astronomia',
    'Bíblia',
-   'Ciências',
+   'Biologia',
    'Direito',
    'Economia',
    'Engenharia',
@@ -10,9 +11,12 @@ export const FIXED_SUBJECTS = [
    'Epistemologia',
    'Estratégia',
    'Filosofia',
+   'Física',
    'Idiomas',
    'Linguagem',
    'Matemática',
+   'Oficina',
    'Provas e Carreira',
-   'Psicologia'
+   'Psicologia',
+   'Química'
 ].sort();

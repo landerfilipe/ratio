@@ -20,16 +20,20 @@ App de gestão de estudos (React 19 + TypeScript + Vite + Tailwind + Firebase), 
 ## Decisões de produto (não reverter sem pedir)
 
 - **Login somente Google.** O provedor anônimo está desativado de propósito no Firebase Console e a tentativa automática de login anônimo foi removida do `App.tsx`. A lógica de `linkWithPopup` foi mantida caso o modo convidado volte um dia.
-- **Uso mínimo do Firestore é requisito**: exatamente 1 `onSnapshot` na coleção de sessões + 1 `getDoc` do perfil por sessão de uso; escritas só em ação do usuário. Não adicionar listeners/leituras sem necessidade clara.
+- **Uso mínimo do Firestore é requisito**: exatamente 1 `onSnapshot` na coleção de sessões + 1 `getDoc` do perfil por sessão de uso (+ 1 `getDoc` da lista de leituras, só se a aba Leituras for aberta); escritas só em ação do usuário. Não adicionar listeners/leituras sem necessidade clara.
+- **Aba Leituras substituiu Perfil na barra inferior** (ordem: Início > Calendário > Estatísticas > Histórico > Leituras). O Perfil continua acessível pela foto no cabeçalho.
+- **Leituras = só livros lidos** (sem status "lendo/quero ler"): título, autor, páginas, ano (ou período "2007-2015" vindo da importação), disciplina opcional. Número corrido pela ordem cronológica; sem etiquetas/tags (testado e rejeitado pelo dono).
+- **"Ciências" saiu das disciplinas** (virou Física, Química, Biologia, Astronomia; entrou também Oficina). O ícone de Ciências continua em `SubjectIcon` só para sessões antigas — não remover.
 - O timer conta por **timestamp de âncora** (não por incremento de intervalo) para não perder tempo quando o PWA é suspenso em background — manter assim.
 
 ## Arquitetura
 
-- `src/App.tsx` (~3000 linhas) concentra auth, Firestore, timer, views (home/timer/statistics/calendar/history/profile) via estado `view` — não há router.
+- `src/App.tsx` (~3000 linhas) concentra auth, Firestore, timer, views (home/timer/statistics/calendar/history/readings/profile) via estado `view` — não há router.
+- `src/views/ReadingsView.tsx` + `src/hooks/useReadingList.ts` — lista de livros; o hook é chamado no App para o cache sobreviver à troca de views.
 - `src/views/StatisticsView.tsx` é lazy-loaded e contém todo o Recharts (fica fora do bundle inicial e do precache do service worker — preservar isso).
 - `src/lib/firebase.ts` — config + cache offline multi-aba (`persistentMultipleTabManager`).
-- `tests/firestore-rules.test.mjs` — 19 testes das rules (isolamento entre usuários, validação de campos, photoUrl só https, etc.).
-- Firestore: `artifacts/ratio-5bfb8/users/{uid}/study_sessions/*` e `.../profile/main`.
+- `tests/firestore-rules.test.mjs` — 28 testes das rules (isolamento entre usuários, validação de campos, photoUrl só https, etc.).
+- Firestore: `artifacts/ratio-5bfb8/users/{uid}/study_sessions/*`, `.../profile/main` e `.../reading/main` (`{ books: Book[] }`, um doc só).
 
 ## Cuidados
 

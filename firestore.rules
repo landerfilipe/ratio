@@ -67,6 +67,15 @@ service cloud.firestore {
         );
     }
 
+    // Lista de leituras: um único doc com { books: [...] }.
+    // As rules não conseguem iterar listas, então limitamos o formato do doc
+    // e o tamanho da lista; o isolamento entre usuários vem de isOwner.
+    function isValidReadingList() {
+      return request.resource.data.keys().hasOnly(['books']) &&
+        request.resource.data.books is list &&
+        request.resource.data.books.size() <= 2000;
+    }
+
     match /artifacts/{appId}/users/{userId}/study_sessions/{sessionId} {
       allow read, delete: if isOwner(userId);
       allow create, update: if isOwner(userId) && isValidSession();
@@ -77,6 +86,13 @@ service cloud.firestore {
       allow create, update: if isOwner(userId) &&
         profileId == 'main' &&
         isValidProfile();
+    }
+
+    match /artifacts/{appId}/users/{userId}/reading/{readingId} {
+      allow read, delete: if isOwner(userId) && readingId == 'main';
+      allow create, update: if isOwner(userId) &&
+        readingId == 'main' &&
+        isValidReadingList();
     }
 
     match /{document=**} {

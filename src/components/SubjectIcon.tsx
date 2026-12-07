@@ -1,9 +1,11 @@
 import {
+  Atom,
   BookOpen,
   Brain,
   ChessQueen,
   ChartLine,
   Cpu,
+  Dna,
   Euro,
   FlaskConical,
   GraduationCap,
@@ -12,6 +14,8 @@ import {
   PenTool,
   Quote,
   Scale,
+  Telescope,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 import { ICON_SOLID_COLOR } from '../lib/theme';
@@ -35,7 +39,14 @@ const CUSTOM_SUBJECT_ICONS: Record<string, string> = {
 };
 
 const SUBJECT_ICONS: Record<string, LucideIcon> = {
+  // "Ciências" saiu da lista de disciplinas (virou Física/Química/Biologia/
+  // Astronomia), mas o ícone fica para as sessões antigas continuarem certas.
   Ciências: FlaskConical,
+  Física: Atom,
+  Química: FlaskConical,
+  Biologia: Dna,
+  Astronomia: Telescope,
+  Oficina: Wrench,
   Economia: Euro,
   Engenharia: Cpu,
   Epistemologia: Microscope,

@@ -36,7 +36,21 @@ export type ViewState =
   | 'calendar'
   | 'history'
   | 'profile'
+  | 'readings'
   | 'timer';
+
+// Livro lido. finishedDate aceita: 'AAAA-MM-DD' (data exata), 'AAAA' (só o
+// ano), 'AAAA-AAAA' (período aproximado) ou '' (sem data).
+// subject: uma das FIXED_SUBJECTS ou '' (sem disciplina).
+export interface Book {
+  id: string;
+  title: string;
+  author: string;
+  totalPages: number;
+  finishedDate: string;
+  subject: string;
+  addedAt: number;
+}
 
 export type TimerMode = 'stopwatch' | 'countdown';
 

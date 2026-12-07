@@ -55,6 +55,7 @@ import {
   RotateCcw,
   Hourglass,
   Flame,
+  BookOpen,
 } from 'lucide-react';
 
 // --- LAZY LOADING: StatisticsView contém todo o Recharts (~400KB) ---
@@ -107,6 +108,8 @@ import type {
   User,
 } from './types';
 import { LoginSkeleton } from './components/Skeletons';
+import ReadingsView from './views/ReadingsView';
+import { useReadingList } from './hooks/useReadingList';
 
 const DASHBOARD_PERIODS: { range: TimeRange; label: string }[] = [
   { range: 'day',      label: 'Hoje' },
@@ -189,6 +192,8 @@ export default function App() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [view, setView] = useState<ViewState>('home');
+  // Leituras: 1 getDoc só na primeira abertura da aba (sem listener)
+  const readingList = useReadingList(user, view === 'readings');
   const [chartType, setChartType] = useState<'pie' | 'radar' | 'bar'>('pie');
 
   const [timeRange, setTimeRange] = useState<TimeRange>('day');
@@ -3009,7 +3014,19 @@ export default function App() {
           </div>
         )}
 
-        {/* === PROFILE VIEW === */}
+        {/* === READINGS VIEW === */}
+        {view === 'readings' && (
+          <ReadingsView
+            books={readingList.books}
+            loadError={readingList.loadError}
+            saveError={readingList.saveError}
+            onRetry={readingList.retryLoad}
+            onSave={readingList.saveBooks}
+            isDarkMode={isDarkMode}
+          />
+        )}
+
+        {/* === PROFILE VIEW (aberto pela foto no cabeçalho) === */}
         {view === 'profile' && (
           <div className='space-y-6 animate-in fade-in duration-300'>
             <div
@@ -3286,23 +3303,23 @@ export default function App() {
             </span>
           </button>
           <button
-            onClick={() => handleViewChange('profile')}
-            aria-label='Abrir configurações de perfil'
+            onClick={() => handleViewChange('readings')}
+            aria-label='Abrir leituras'
             className={`flex flex-col items-center gap-1 p-2 rounded-xl w-16 transition-all ${
-              view === 'profile'
+              view === 'readings'
                 ? `text-[${ICON_SOLID_COLOR}] scale-110`
                 : THEME.textMuted
             }`}
           >
-            <UserIcon
+            <BookOpen
               className='h-5 w-5'
-              style={view === 'profile' ? ICON_SOLID_STYLE : {}}
+              style={view === 'readings' ? ICON_SOLID_STYLE : {}}
             />
             <span
               className='text-[10px] font-bold'
-              style={{ color: view === 'profile' ? ICON_SOLID_COLOR : '' }}
+              style={{ color: view === 'readings' ? ICON_SOLID_COLOR : '' }}
             >
-              Perfil
+              Leituras
             </span>
           </button>
         </nav>

@@ -173,6 +173,60 @@ await check(
     })
   )
 );
+// --- Leituras ---
+const readingRef = (db, uid, id = 'main') =>
+  doc(db, 'artifacts', APP, 'users', uid, 'reading', id);
+const validBook = (i = 0) => ({
+  id: `b${i}`,
+  title: 'Livro',
+  author: 'Autor',
+  totalPages: 300,
+  finishedDate: '2026-12-06',
+  addedAt: Date.now(),
+});
+await check(
+  'dono salva lista de leituras válida',
+  assertSucceeds(setDoc(readingRef(alice, 'alice'), { books: [validBook()] }))
+);
+await check(
+  'dono lê a própria lista de leituras',
+  assertSucceeds(getDoc(readingRef(alice, 'alice')))
+);
+await check(
+  'lista de leituras vazia é aceita',
+  assertSucceeds(setDoc(readingRef(alice, 'alice'), { books: [] }))
+);
+await check(
+  'outro usuário NÃO lê leituras alheias',
+  assertFails(getDoc(readingRef(mallory, 'alice')))
+);
+await check(
+  'outro usuário NÃO escreve leituras alheias',
+  assertFails(setDoc(readingRef(mallory, 'alice'), { books: [] }))
+);
+await check(
+  'readingId diferente de main é rejeitado',
+  assertFails(setDoc(readingRef(alice, 'alice', 'outro'), { books: [] }))
+);
+await check(
+  'campo extra na lista de leituras é rejeitado',
+  assertFails(
+    setDoc(readingRef(alice, 'alice'), { books: [], hacked: true })
+  )
+);
+await check(
+  'books que não é lista é rejeitado',
+  assertFails(setDoc(readingRef(alice, 'alice'), { books: 'x' }))
+);
+await check(
+  'lista com mais de 2000 livros é rejeitada',
+  assertFails(
+    setDoc(readingRef(alice, 'alice'), {
+      books: Array.from({ length: 2001 }, (_, i) => validBook(i)),
+    })
+  )
+);
+
 await check(
   'caminho fora do escopo é negado (catch-all)',
   assertFails(setDoc(doc(alice, 'qualquer', 'doc'), { a: 1 }))
