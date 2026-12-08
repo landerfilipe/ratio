@@ -58,7 +58,7 @@ const CUSTOM_SUBJECT_ICONS: Record<string, string> = {
 // A furadeira concentra corpo e cabo à esquerda/em cima (a broca fina fica à
 // direita), então parece descentralizada no círculo sem esse empurrão.
 const ICON_OPTICAL_OFFSET: Record<string, string> = {
-  Engenharia: 'translate(10%, 5%)',
+  Engenharia: 'translate(12.5%, 5%)',
 };
 
 const SUBJECT_ICONS: Record<string, LucideIcon> = {
