@@ -23,7 +23,8 @@ App de gestão de estudos (React 19 + TypeScript + Vite + Tailwind + Firebase), 
 - **Uso mínimo do Firestore é requisito**: exatamente 1 `onSnapshot` na coleção de sessões + 1 `getDoc` do perfil por sessão de uso (+ 1 `getDoc` da lista de leituras, só se a aba Leituras for aberta); escritas só em ação do usuário. Não adicionar listeners/leituras sem necessidade clara.
 - **Aba Leituras substituiu Perfil na barra inferior** (ordem: Início > Calendário > Estatísticas > Histórico > Leituras). O Perfil continua acessível pela foto no cabeçalho.
 - **Leituras = só livros lidos** (sem status "lendo/quero ler"): título, autor, páginas, ano (ou período "2007-2015" vindo da importação), disciplina opcional. Número corrido pela ordem cronológica; sem etiquetas/tags (testado e rejeitado pelo dono).
-- **"Ciências" saiu das disciplinas** (virou Física, Química, Biologia, Astronomia; entrou também Oficina). O ícone de Ciências continua em `SubjectIcon` só para sessões antigas — não remover.
+- **Disciplinas que saíram**: "Ciências" (virou Física/Química/Biologia/Astronomia) e "Estudos Sociais" (virou História/Geografia/Política). "Bíblia" foi **renomeada** para "Religião" (`RENAMED_SUBJECTS` em `subjects.ts`: Leituras convertem sozinhas; sessões antigas mantêm o nome até a troca em lote no Histórico). Os ícones dessas disciplinas antigas continuam em `SubjectIcon` só para registros antigos — não remover.
+- Ícones de disciplina customizados ficam em `src/assets/subject-icons/` (SVG pequeno é embutido como `data:` — o CSP já permite em `img-src`).
 - O timer conta por **timestamp de âncora** (não por incremento de intervalo) para não perder tempo quando o PWA é suspenso em background — manter assim.
 
 ## Arquitetura

@@ -79,8 +79,11 @@ const matchSuggestions = <T,>(
 };
 
 // Valida o rascunho e devolve os campos normalizados (ou uma mensagem de erro)
+// keepSubject: disciplina que o livro já tinha. Se ela saiu da lista (ex.:
+// "Estudos Sociais"), o livro continua podendo ser salvo sem trocá-la.
 const parseDraft = (
-  draft: BookDraft
+  draft: BookDraft,
+  keepSubject = ''
 ):
   | { ok: true; value: Omit<Book, 'id' | 'addedAt'> }
   | { ok: false; error: string } => {
@@ -88,7 +91,10 @@ const parseDraft = (
   const author = draft.author.trim();
   const totalPages = parseInt(draft.totalPages, 10);
   const finishedDate = parseFinishedDateInput(draft.finishedDate);
-  const subject = matchSubject(draft.subject);
+  const subject =
+    keepSubject && draft.subject === keepSubject
+      ? keepSubject
+      : matchSubject(draft.subject);
 
   if (!title) return { ok: false, error: 'Informe o título do livro.' };
   if (title.length > MAX_TITLE)
@@ -258,7 +264,8 @@ export default function ReadingsView({
 
   const handleSaveEdit = (id: string) => {
     if (!books) return;
-    const parsed = parseDraft(editDraft);
+    const original = books.find((b) => b.id === id);
+    const parsed = parseDraft(editDraft, original?.subject);
     if (!parsed.ok) {
       setEditError(parsed.error);
       return;
@@ -447,6 +454,9 @@ export default function ReadingsView({
             className={input}
           >
             <option value=''>Sem disciplina</option>
+            {draft.subject && !FIXED_SUBJECTS.includes(draft.subject) && (
+              <option value={draft.subject}>{draft.subject} (antiga)</option>
+            )}
             {FIXED_SUBJECTS.map((subject) => (
               <option key={subject} value={subject}>
                 {subject}

@@ -9,12 +9,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db, appId } from '../lib/firebase';
 import type { Book, User } from '../types';
+import { renameSubject } from '../lib/readings';
 
 const readingRef = (uid: string) =>
   doc(db, 'artifacts', appId, 'users', uid, 'reading', 'main');
 
 // Defensivo: descarta itens malformados vindos do banco e completa campos
-// opcionais (subject) que podem faltar em itens antigos.
+// opcionais (subject) que podem faltar em itens antigos. Disciplina renomeada
+// (ex.: Bíblia -> Religião) já chega com o nome novo e é gravada assim na
+// próxima alteração da lista.
 const toBook = (value: unknown): Book | null => {
   if (!value || typeof value !== 'object') return null;
   const b = value as Record<string, unknown>;
@@ -33,7 +36,7 @@ const toBook = (value: unknown): Book | null => {
     author: b.author,
     totalPages: b.totalPages,
     finishedDate: b.finishedDate,
-    subject: typeof b.subject === 'string' ? b.subject : '',
+    subject: typeof b.subject === 'string' ? renameSubject(b.subject) : '',
     addedAt: b.addedAt,
   };
 };

@@ -1,6 +1,6 @@
 // --- Leituras: datas, numeração corrida e importação de lista em texto ---
 import type { Book } from '../types';
-import { FIXED_SUBJECTS } from './subjects';
+import { FIXED_SUBJECTS, RENAMED_SUBJECTS } from './subjects';
 import { normalizeString } from './helpers';
 
 export const MAX_TITLE = 200;
@@ -8,11 +8,21 @@ export const MAX_AUTHOR = 120;
 export const MAX_PAGES = 20000;
 // Mesmo limite das firestore.rules (books.size() <= 2000)
 export const MAX_BOOKS = 2000;
-// Encontra a disciplina oficial ignorando acentos/maiúsculas ("fisica" -> "Física")
+// Nome renomeado vira o atual ("Bíblia" -> "Religião"); os demais ficam iguais
+export const renameSubject = (subject: string): string =>
+  RENAMED_SUBJECTS[subject] ?? subject;
+
+// Encontra a disciplina oficial ignorando acentos/maiúsculas ("fisica" -> "Física").
+// Aceita nomes renomeados ("biblia" -> "Religião"). '' = vazio, null = inválida.
 export const matchSubject = (input: string): string | null => {
   const clean = normalizeString(input.trim());
   if (!clean) return '';
-  return FIXED_SUBJECTS.find((s) => normalizeString(s) === clean) ?? null;
+  const found = FIXED_SUBJECTS.find((s) => normalizeString(s) === clean);
+  if (found) return found;
+  const renamedFrom = Object.keys(RENAMED_SUBJECTS).find(
+    (old) => normalizeString(old) === clean
+  );
+  return renamedFrom ? RENAMED_SUBJECTS[renamedFrom] : null;
 };
 
 export const newBookId = (): string =>

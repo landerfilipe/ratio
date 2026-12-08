@@ -729,7 +729,6 @@ export default function App() {
         );
 
         if (applySubjectToAll && editOriginalSubject !== exactMatch) {
-          const batch = writeBatch(db);
           // Exclui a própria sessão editada: ela já recebe o update completo
           // abaixo — evita gravar o mesmo documento duas vezes no batch.
           const matchingSessions = sessions.filter(
@@ -737,27 +736,42 @@ export default function App() {
               session.subject === editOriginalSubject && session.id !== id
           );
 
-          matchingSessions.forEach((session) => {
-            const targetRef = doc(
-              db,
-              'artifacts',
-              appId,
-              'users',
-              user.uid,
-              'study_sessions',
-              session.id
-            );
-            batch.update(targetRef, { subject: exactMatch });
-          });
+          // O Firestore aceita no máximo 500 operações por batch; disciplinas
+          // com muitas sessões são trocadas em lotes. A sessão editada vai no
+          // último lote, então ela só muda depois que as demais já mudaram.
+          const BATCH_LIMIT = 450;
+          for (
+            let start = 0;
+            start < matchingSessions.length || start === 0;
+            start += BATCH_LIMIT
+          ) {
+            const batch = writeBatch(db);
+            matchingSessions
+              .slice(start, start + BATCH_LIMIT)
+              .forEach((session) => {
+                const targetRef = doc(
+                  db,
+                  'artifacts',
+                  appId,
+                  'users',
+                  user.uid,
+                  'study_sessions',
+                  session.id
+                );
+                batch.update(targetRef, { subject: exactMatch });
+              });
 
-          batch.update(sessionRef, {
-            subject: exactMatch,
-            durationMinutes: minutes,
-            date: d.toISOString(),
-            timestamp: d.getTime(),
-          });
+            if (start + BATCH_LIMIT >= matchingSessions.length) {
+              batch.update(sessionRef, {
+                subject: exactMatch,
+                durationMinutes: minutes,
+                date: d.toISOString(),
+                timestamp: d.getTime(),
+              });
+            }
 
-          await batch.commit();
+            await batch.commit();
+          }
         } else {
           await updateDoc(sessionRef, {
             subject: exactMatch,

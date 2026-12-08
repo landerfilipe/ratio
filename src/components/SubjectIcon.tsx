@@ -6,13 +6,17 @@ import {
   ChartLine,
   Cpu,
   Dna,
+  Drill,
   Euro,
   FlaskConical,
   GraduationCap,
+  Handshake,
+  Hourglass,
   Languages,
+  Map as MapIcon,
   Microscope,
   PenTool,
-  Quote,
+  Salad,
   Scale,
   Telescope,
   Wrench,
@@ -32,32 +36,51 @@ const squareRootIcon = new URL(
   '../assets/subject-icons/square-root.svg',
   import.meta.url
 ).href;
+const atheismIcon = new URL(
+  '../assets/subject-icons/Atheism.svg',
+  import.meta.url
+).href;
+const dumbbellIcon = new URL(
+  '../assets/subject-icons/dumbbell.svg',
+  import.meta.url
+).href;
+const quoteIcon = new URL(
+  '../assets/subject-icons/quote.svg',
+  import.meta.url
+).href;
 const CUSTOM_SUBJECT_ICONS: Record<string, string> = {
+  Filosofia: quoteIcon,
+  Matemática: squareRootIcon,
+  Religião: atheismIcon,
+  Treinamento: dumbbellIcon,
+  // Disciplinas que saíram da lista: ícones mantidos só para sessões antigas.
   Bíblia: latinCrossIcon,
   'Estudos Sociais': atlasIcon,
-  Matemática: squareRootIcon,
 };
 
 const SUBJECT_ICONS: Record<string, LucideIcon> = {
-  // "Ciências" saiu da lista de disciplinas (virou Física/Química/Biologia/
-  // Astronomia), mas o ícone fica para as sessões antigas continuarem certas.
-  Ciências: FlaskConical,
-  Física: Atom,
-  Química: FlaskConical,
-  Biologia: Dna,
+  Alimentação: Salad,
   Astronomia: Telescope,
-  Oficina: Wrench,
+  Biologia: Dna,
+  Direito: Scale,
   Economia: Euro,
-  Engenharia: Cpu,
+  Engenharia: Drill,
   Epistemologia: Microscope,
+  Estatística: ChartLine,
   Estratégia: ChessQueen,
-  Filosofia: Quote,
+  Física: Atom,
+  Geografia: MapIcon,
+  História: Hourglass,
   Idiomas: Languages,
   Linguagem: PenTool,
+  Oficina: Wrench,
+  Política: Handshake,
   'Provas e Carreira': GraduationCap,
   Psicologia: Brain,
-  Direito: Scale,
-  Estatística: ChartLine,
+  Química: FlaskConical,
+  Tecnologia: Cpu,
+  // Saiu da lista (virou Física/Química/Biologia/Astronomia): só sessões antigas.
+  Ciências: FlaskConical,
 };
 
 interface SubjectIconProps {
