@@ -28,16 +28,12 @@ const atlasIcon = new URL(
   '../assets/subject-icons/atlas.svg',
   import.meta.url
 ).href;
-const latinCrossIcon = new URL(
-  '../assets/subject-icons/cruz-latina.svg',
+const crossIcon = new URL(
+  '../assets/subject-icons/cruz.svg',
   import.meta.url
 ).href;
 const squareRootIcon = new URL(
   '../assets/subject-icons/square-root.svg',
-  import.meta.url
-).href;
-const atheismIcon = new URL(
-  '../assets/subject-icons/Atheism.svg',
   import.meta.url
 ).href;
 const dumbbellIcon = new URL(
@@ -51,11 +47,18 @@ const quoteIcon = new URL(
 const CUSTOM_SUBJECT_ICONS: Record<string, string> = {
   Filosofia: quoteIcon,
   Matemática: squareRootIcon,
-  Religião: atheismIcon,
+  Religião: crossIcon,
   Treinamento: dumbbellIcon,
   // Disciplinas que saíram da lista: ícones mantidos só para sessões antigas.
-  Bíblia: latinCrossIcon,
+  Bíblia: crossIcon,
   'Estudos Sociais': atlasIcon,
+};
+
+// Ajuste óptico: ícones cujo desenho tem o "peso" deslocado no quadro.
+// A furadeira concentra corpo e cabo à esquerda/em cima (a broca fina fica à
+// direita), então parece descentralizada no círculo sem esse empurrão.
+const ICON_OPTICAL_OFFSET: Record<string, string> = {
+  Engenharia: 'translate(10%, 5%)',
 };
 
 const SUBJECT_ICONS: Record<string, LucideIcon> = {
@@ -123,7 +126,7 @@ export const SubjectIcon = ({
       aria-hidden='true'
       className={className}
       focusable='false'
-      style={{ color, stroke: color }}
+      style={{ color, stroke: color, transform: ICON_OPTICAL_OFFSET[subject] }}
     />
   );
 };
