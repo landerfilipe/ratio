@@ -29,7 +29,7 @@ const atlasIcon = new URL(
   import.meta.url
 ).href;
 const crossIcon = new URL(
-  '../assets/subject-icons/cruz.svg',
+  '../assets/subject-icons/cruz-latina.svg',
   import.meta.url
 ).href;
 const squareRootIcon = new URL(
